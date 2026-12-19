@@ -1,267 +1,252 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'motion/react';
+import { FaGithub, FaExternalLinkAlt, FaCheckCircle, FaTimes, FaInfoCircle, FaArrowLeft, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import projectData from '../assets/index';
-import { FaGithub, FaExternalLinkAlt, FaCheckCircle, FaTimes } from 'react-icons/fa';
-import { motion } from "motion/react";
-import { FaHtml5, FaCss3Alt, FaJs, FaReact, FaNodeJs, FaJava } from "react-icons/fa";
-import { SiExpress, SiMongodb, SiMysql, SiPostgresql, SiTailwindcss, SiBootstrap, SiRedux, SiGit, SiGithub, SiVercel, SiNetlify, SiC, SiCplusplus, SiPython, SiFramer } from "react-icons/si";
-import useThemeStore from "../store/theme";
+import useSeo from '../useSeo';
+import { SITE } from '../config';
+import { StatusBadge, ProjectLogo, ImagePlaceholder } from '../components/ProjectBits';
 
-const icons = (isDark) => [
-  { Icon: FaHtml5, color: "#e34f26", top: "15%", left: "8%" },
-  { Icon: FaCss3Alt, color: "#1572b6", top: "15%", left: "30%" },
-  { Icon: FaJs, color: "#f7df1e", top: "15%", left: "55%" },
-  { Icon: SiGit, color: "#F05032", top: "15%", left: "80%" },
-  { Icon: SiTailwindcss, color: "#38BDF8", top: "30%", left: "18%" },
-  { Icon: SiBootstrap, color: "#7952B3", top: "30%", left: "45%" },
-  { Icon: SiRedux, color: "#764ABC", top: "30%", left: "75%" },
-  { Icon: FaReact, color: "#61dafb", top: "45%", left: "8%" },
-  { Icon: SiMysql, color: "#4479A1", top: "45%", left: "30%" },
-  { Icon: SiPostgresql, color: "#336791", top: "45%", left: "55%" },
-  { Icon: SiFramer, color: "#e91e63", top: "45%", left: "85%" },
-  { Icon: FaNodeJs, color: "#68a063", top: "60%", left: "18%" },
-  { Icon: SiExpress, color: isDark ? "white" : "black", top: "60%", left: "45%" },
-  { Icon: SiMongodb, color: "#4DB33D", top: "60%", left: "75%" },
-  { Icon: SiC, color: "#A8B9CC", top: "75%", left: "8%" },
-  { Icon: SiCplusplus, color: "#00599C", top: "75%", left: "30%" },
-  { Icon: FaJava, color: "#f89820", top: "75%", left: "55%" },
-  { Icon: SiPython, color: "#3776AB", top: "75%", left: "80%" },
-  { Icon: SiVercel, color: isDark ? "white" : "black", top: "90%", left: "18%" },
-  { Icon: SiGithub, color: isDark ? "white" : "black", top: "90%", left: "45%" },
-  { Icon: SiNetlify, color: "#00C7B7", top: "90%", left: "75%" },
-];
+const LABELS = { db: 'Database', library: 'Libraries', tools: 'Tools' };
+const EASE = [0.22, 1, 0.36, 1];
 
-function FloatingIconsBG() {
-  const { isDark } = useThemeStore();
+const rise = (d = 0) => ({
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0 },
+  transition: { delay: d, duration: 0.6, ease: EASE },
+});
 
-  useEffect(() => {
-    if (isDark) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-  }, [isDark]);
-
-  return (
-    <div className="fixed inset-0 -z-10 bg-gray-100 dark:bg-neutral-950 overflow-hidden">
-      {icons(isDark).map(({ Icon, color, top, left }, i) => (
-        <motion.div
-          key={i}
-          className="absolute text-2xl md:text-4xl opacity-60"
-          style={{ top, left }}
-          animate={{
-            y: [0, -25, 0],
-            x: [0, 15, 0],
-            rotate: [0, 12, -12, 0],
-          }}
-          transition={{
-            duration: 5 + Math.random() * 5,
-            repeat: Infinity,
-            repeatType: "reverse",
-          }}
-        >
-          <Icon color={color} />
-        </motion.div>
-      ))}
-    </div>
-  );
-}
-
-function Project() {
+export default function Project() {
   const [searchParams] = useSearchParams();
   const projectId = searchParams.get('id');
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [showModal, setShowModal] = useState(false);
-  const [modalImage, setModalImage] = useState('');
+  const [index, setIndex] = useState(0);
+  const [modal, setModal] = useState(false);
   const navigate = useNavigate();
 
-  const project = projectData.find(p => p.id === projectId);
+  const project = projectData.find((p) => p.id === projectId);
+  const back = () => navigate('/', { state: { scrollTo: 'projects' } });
+  const count = project?.img.length || 0;
+
+  const techList = project?.techStack ? Object.values(project.techStack).flat().filter(Boolean) : [];
+  useSeo({
+    title: project ? `${project.name} | Rizwan Khan` : 'Project not found | Rizwan Khan',
+    description: project ? project.description.slice(0, 200) : SITE.description,
+    path: project ? `/project?id=${project.id}` : '/',
+    image: project?.img[0] ? new URL(project.img[0], window.location.origin).href : undefined,
+    jsonLd: project && {
+      '@context': 'https://schema.org',
+      '@type': 'CreativeWork',
+      name: project.name,
+      description: project.description,
+      url: `${SITE.url}/project?id=${project.id}`,
+      keywords: techList.join(', '),
+      author: { '@type': 'Person', name: SITE.name, url: SITE.url },
+      ...(project.links?.liveUrl ? { sameAs: project.links.liveUrl } : {}),
+    },
+  });
+
+  useEffect(() => {
+    if (!modal) return;
+    const onKey = (e) => e.key === 'Escape' && setModal(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [modal]);
 
   if (!project) {
     return (
-      <div className="flex items-center justify-center min-h-screen text-white dark:text-black">
-        <h1 className="text-3xl font-bold">Project not found.</h1>
+      <div className="min-h-screen grid place-items-center px-6 text-center">
+        <div>
+          <h1 className="font-display text-4xl font-bold">Project not found</h1>
+          <p className="mt-3 text-muted">This project does not exist or the link is wrong.</p>
+          <button onClick={back} className="mt-6 px-6 py-3 rounded-xl bg-accent text-accent-ink font-semibold">Back to all projects</button>
+        </div>
       </div>
     );
   }
 
-  const handleNextImage = () => {
-    setCurrentImageIndex((prevIndex) =>
-      (prevIndex + 1) % project.img.length
-    );
-  };
-
-  const handlePrevImage = () => {
-    setCurrentImageIndex((prevIndex) =>
-      (prevIndex - 1 + project.img.length) % project.img.length
-    );
-  };
-
-  const openImageModal = (imageSrc) => {
-    setModalImage(imageSrc);
-    setShowModal(true);
-  };
-
-  const closeImageModal = () => {
-    setShowModal(false);
-    setModalImage('');
-  };
+  const next = () => setIndex((i) => (i + 1) % count);
+  const prev = () => setIndex((i) => (i - 1 + count) % count);
+  const hasLinks = project.links?.github || project.links?.liveUrl;
 
   return (
-    <div className="relative w-full min-h-screen text-black dark:text-white">
-      <FloatingIconsBG />
-      <div className="relative">
-        <section className="px-6 py-14 min-h-screen relative">
-          <button
-            className='absolute top-4 right-4 text-white text-lg md:text-xl p-2 rounded-full bg-neutral-800 hover:bg-neutral-700 transition-colors'
-            onClick={() => navigate('/')}
-          >
-            <FaTimes />
-          </button>
-          <div className="max-w-7xl mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center mb-16">
-              <motion.div
-                initial={{ opacity: 0, y: -50 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="relative w-full rounded-xl overflow-hidden shadow-lg flex items-center justify-center border border-black dark:border-white">
-                <img
-                  src={project.img[currentImageIndex]}
-                  alt={`${project.name} - ${currentImageIndex + 1}`}
-                  className="w-full h-full object-contain cursor-pointer"
-                  onClick={() => openImageModal(project.img[currentImageIndex])}
-                />
+    <div className="relative min-h-screen text-ink px-6 md:px-10 pt-6 pb-20">
+      <div className="max-w-6xl mx-auto">
+        <motion.button
+          {...rise(0)}
+          onClick={back}
+          className="group inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-line bg-surface/80 backdrop-blur text-sm font-medium hover:border-accent transition"
+        >
+          <FaArrowLeft className="group-hover:-translate-x-1 transition-transform" /> All projects
+        </motion.button>
 
-                {project.img.length > 1 && (
-                  <>
-                    <button
-                      onClick={handlePrevImage}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 bg-neutral-800/50 hover:bg-neutral-800/80 text-white p-3 rounded-full transition-all duration-300 z-10"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                      </svg>
-                    </button>
-                    <button
-                      onClick={handleNextImage}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 bg-neutral-800/50 hover:bg-neutral-800/80 text-white p-3 rounded-full transition-all duration-300 z-10"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </button>
-                  </>
-                )}
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: -50 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="flex flex-col gap-6">
-                <h1 className="text-4xl md:text-5xl font-bold drop-shadow-lg">{project.name}</h1>
-                <p className="text-lg">{project.description}</p>
-              </motion.div>
+        <div className="mt-8 grid lg:grid-cols-[1.15fr_0.85fr] gap-10 lg:gap-14 items-start">
+          {/* gallery */}
+          <motion.div {...rise(0.1)}>
+            <div className="relative rounded-2xl border border-line bg-surface overflow-hidden">
+              {count > 0 ? (
+                <>
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.img
+                      key={index}
+                      src={project.img[index]}
+                      alt={`${project.name} screenshot ${index + 1} of ${count}`}
+                      initial={{ opacity: 0, scale: 1.03 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.3 }}
+                      onClick={() => setModal(true)}
+                      className="w-full aspect-[16/10] object-contain cursor-zoom-in bg-bg"
+                    />
+                  </AnimatePresence>
+                  {count > 1 && (
+                    <>
+                      <button onClick={prev} aria-label="Previous screenshot" className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 grid place-items-center rounded-full bg-black/50 hover:bg-black/75 text-white transition"><FaChevronLeft /></button>
+                      <button onClick={next} aria-label="Next screenshot" className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 grid place-items-center rounded-full bg-black/50 hover:bg-black/75 text-white transition"><FaChevronRight /></button>
+                    </>
+                  )}
+                </>
+              ) : (
+                <ImagePlaceholder project={project} className="aspect-[16/10]" />
+              )}
             </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: -50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="bg-white dark:bg-neutral-950 rounded-xl p-8 shadow-inner flex flex-col gap-6 border border-black dark:border-white">
-              {project.links && (
-                <div className="border-b pb-4">
-                  <h2 className="text-2xl font-bold mb-4">Links</h2>
-                  <div className="flex flex-wrap gap-4">
-                    {project.links.github && (
-                      <a
-                        href={project.links.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 px-5 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-white font-semibold transition-colors duration-200 shadow-md"
-                      >
-                        <FaGithub className="h-5 w-5" />
-                        GitHub
-                      </a>
-                    )}
-                    {project.links.liveUrl && (
-                      <a
-                        href={project.links.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 px-5 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg text-white font-semibold transition-colors duration-200 shadow-md"
-                      >
-                        <FaExternalLinkAlt className="h-4 w-4" />
-                        Live Demo
-                      </a>
-                    )}
-                  </div>
-                </div>
-              )}
+            {count > 1 && (
+              <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                {project.img.map((src, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setIndex(i)}
+                    aria-label={`Show screenshot ${i + 1}`}
+                    className={`shrink-0 w-24 aspect-[16/10] rounded-lg overflow-hidden border-2 transition ${i === index ? 'border-accent' : 'border-line opacity-60 hover:opacity-100'}`}
+                  >
+                    <img src={src} alt="" className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </motion.div>
 
-              {project.techStack && (
-                <div className="border-b pb-4">
-                  <h2 className="text-2xl font-bold mb-4">Tech Stack</h2>
-                  {Object.entries(project.techStack).map(([category, items]) => (
-                    <div key={category} className="mb-4">
-                      <h3 className="font-semibold capitalize mb-2">{category}</h3>
-                      <div className="flex flex-wrap gap-2">
-                        {Array.isArray(items) ? (
-                          items.map((item, index) => (
-                            <span key={index} className="bg-gray-100 dark:bg-neutral-900 px-3 py-1 rounded-full text-sm font-medium">
-                              {item}
-                            </span>
-                          ))
-                        ) : (
-                          <span className="bg-gray-100 dark:bg-neutral-900 px-3 py-1 rounded-full text-sm font-medium">
-                            {items}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+          {/* info */}
+          <div className="flex flex-col gap-5 lg:sticky lg:top-8">
+            <motion.div {...rise(0.15)} className="flex items-center gap-4">
+              <ProjectLogo project={project} size="lg" />
+              <div>
+                <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight leading-tight">{project.name}</h1>
+              </div>
+            </motion.div>
 
-              {project.features && (
-                <div>
-                  <h2 className="text-2xl font-bold mb-4">Key Features</h2>
-                  <ul className="space-y-3">
-                    {project.features.map((feature, index) => (
-                      <li key={index} className="flex items-start gap-3">
-                        <FaCheckCircle className="text-blue-500 mt-1 flex-shrink-0" />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+            <motion.div {...rise(0.2)} className="flex flex-wrap items-center gap-2">
+              <StatusBadge status={project.status} />
+              {project.category && (
+                <span className="px-2.5 py-1 rounded-full border border-line text-xs font-semibold text-muted">{project.category}</span>
               )}
             </motion.div>
-          </div>
 
-          {showModal && (
-            <div
-              className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4"
-              onClick={closeImageModal}
+            <motion.p {...rise(0.25)} className="text-lg leading-relaxed text-muted">{project.description}</motion.p>
+
+            {project.note && (
+              <motion.div {...rise(0.3)} className="flex gap-3 items-start text-sm p-4 rounded-xl border border-line bg-surface/80">
+                <FaInfoCircle className="mt-0.5 shrink-0 text-accent" />
+                <span>{project.note}</span>
+              </motion.div>
+            )}
+
+            {hasLinks && (
+              <motion.div {...rise(0.35)} className="flex flex-wrap gap-3">
+                {project.links.liveUrl && (
+                  <a href={project.links.liveUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-6 py-3 rounded-xl bg-accent text-accent-ink font-semibold shadow-lg shadow-accent/25 hover:-translate-y-0.5 transition">
+                    <FaExternalLinkAlt className="text-sm" /> Visit live site
+                  </a>
+                )}
+                {project.links.github && (
+                  <a href={project.links.github} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-6 py-3 rounded-xl border border-line bg-surface/80 font-semibold hover:border-accent hover:-translate-y-0.5 transition">
+                    <FaGithub /> Source code
+                  </a>
+                )}
+              </motion.div>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-14 grid lg:grid-cols-2 gap-6">
+          {project.techStack && (
+            <motion.section
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: 0.6, ease: EASE }}
+              className="p-6 md:p-8 rounded-2xl border border-line bg-surface/80 backdrop-blur"
             >
-              <button
-                onClick={closeImageModal}
-                className="absolute top-4 right-4 text-white text-lg md:text-xl p-2 rounded-full bg-neutral-800 hover:bg-neutral-700 transition-colors"
-              >
-                <FaTimes />
-              </button>
-              <img
-                src={modalImage}
-                alt="Full size"
-                className="max-w-full max-h-full object-contain border"
-                onClick={(e) => e.stopPropagation()}
-              />
-            </div>
+              <h2 className="font-display text-2xl font-bold mb-6">Tech stack</h2>
+              <div className="flex flex-col gap-5">
+                {Object.entries(project.techStack).map(([category, items]) => (
+                  <div key={category}>
+                    <h3 className="text-sm font-semibold text-muted mb-2">{LABELS[category] || category.charAt(0).toUpperCase() + category.slice(1)}</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {(Array.isArray(items) ? items : [items]).map((item) => (
+                        <span key={item} className="px-3 py-1 rounded-full border border-line bg-bg/60 text-sm font-medium">{item}</span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.section>
           )}
-        </section>
+
+          {project.features && (
+            <motion.section
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
+              className="p-6 md:p-8 rounded-2xl border border-line bg-surface/80 backdrop-blur"
+            >
+              <h2 className="font-display text-2xl font-bold mb-6">Key features</h2>
+              <motion.ul
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true }}
+                variants={{ show: { transition: { staggerChildren: 0.06 } } }}
+                className="space-y-3"
+              >
+                {project.features.map((f) => (
+                  <motion.li
+                    key={f}
+                    variants={{ hidden: { opacity: 0, x: -16 }, show: { opacity: 1, x: 0 } }}
+                    className="flex items-start gap-3"
+                  >
+                    <FaCheckCircle className="text-accent mt-1 shrink-0" />
+                    <span>{f}</span>
+                  </motion.li>
+                ))}
+              </motion.ul>
+            </motion.section>
+          )}
+        </div>
       </div>
+
+      <AnimatePresence>
+        {modal && count > 0 && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[70] grid place-items-center bg-black/90 p-4"
+            onClick={() => setModal(false)}
+          >
+            <button onClick={() => setModal(false)} aria-label="Close" className="absolute top-4 right-4 w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-white/20 text-white"><FaTimes /></button>
+            <motion.img
+              initial={{ scale: 0.92 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.92 }}
+              src={project.img[index]}
+              alt={`${project.name} full size`}
+              className="max-w-full max-h-full object-contain rounded-lg"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
-
-export default Project;

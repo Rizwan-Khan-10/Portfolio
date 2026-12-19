@@ -1,0 +1,30 @@
+# Rizwan Khan
+
+> Rizwan Khan is a full stack developer and final-year IT student. He freelances full-time and is a co-founder of Honesty Software, where he builds websites for clients. He is open to freelance projects.
+
+Portfolio: https://portfolio-rizwan-khan.vercel.app/
+
+## Skills
+
+- Frontend: HTML, CSS, JavaScript, TypeScript, React, Next.js, Tailwind CSS
+- Backend: Node.js, Express.js, MongoDB, PostgreSQL, MySQL
+- Tools: Docker, Git, GitHub, Linux, Postman, Vercel
+
+## Projects
+
+- [Career Matching Platform](https://github.com/Rizwan-Khan-10/Career-Matching-Platform): AI-powered career and job matching platform using a multi-agent AI framework. Final-year major project built with a team of four, in development. Next.js, NestJS, Python FastAPI, PostgreSQL.
+- [CSR Eye Hospital](https://csr-eye-hospital-zeta.vercel.app/): website for an NABH-accredited eye hospital in Jubilee Hills, Hyderabad. Next.js, TypeScript, Tailwind CSS. Freelance.
+- [NS INC Exports](https://www.nsinc.co.in/): frontend website for an exporter of spices, kitchen items and cutlery. Built under Honesty Software.
+- [TIOS Education](https://www.tioseducation.in/): frontend website for Technical Institute Of Science. Built under Honesty Software.
+- [Vidya Tutorials](https://www.vidyatutorials.com/): frontend website for an education brand. Built under Honesty Software.
+- [Samajsevak Foundation](https://samajsevakfoundation.vercel.app/): frontend website for a Mumbai-based NGO working on education, health and worker rights. Built under Honesty Software.
+- [Al Sana Trading East](https://al-sana-trading-east.vercel.app/): full stack freelance website with React, Node.js, Express and MongoDB.
+- [BunkMate](https://bunk-mate.vercel.app): attendance tracking web app for students, built with React and Tailwind CSS.
+- [DigiDukaan](https://github.com/Rizwan-Khan-10/DigiDukaan): MERN stack e-commerce college project (location-based local shops plus a used-goods marketplace). Live demo taken down, source code only.
+
+## Contact
+
+- Email: rizwankn49@gmail.com
+- [LinkedIn](https://linkedin.com/in/rizwan-khan-504b09339)
+- [GitHub](https://github.com/Rizwan-Khan-10)
+- Contact form: https://portfolio-rizwan-khan.vercel.app/#contact
