@@ -53,7 +53,7 @@ function Ring({ names, radius, duration, reverse, border }) {
           const angle = (360 / names.length) * i;
           return (
             <div key={name} className="absolute top-1/2 left-1/2 w-0 h-0" style={{ transform: `rotate(${angle}deg) translateX(${radius}) rotate(${-angle}deg)` }}>
-              <div className={`${reverse ? "orbit" : "orbit-rev"} -translate-x-1/2 -translate-y-1/2`} style={{ "--d": duration }}>
+              <div className={`${reverse ? "orbit" : "orbit-rev"} w-max -translate-x-1/2 -translate-y-1/2`} style={{ "--d": duration }}>
                 <div title={name} className="w-11 h-11 md:w-12 md:h-12 grid place-items-center rounded-xl bg-surface border border-line shadow-md text-2xl md:text-[1.7rem]">
                   <SkillIcon skill={skillByName[name]} className="w-6 h-6 md:w-7 md:h-7" />
                 </div>
@@ -102,7 +102,7 @@ export default function About() {
     <section id="about" className="min-h-screen px-6 md:px-10 pt-28 pb-16 flex items-center">
       <div className="max-w-6xl mx-auto w-full grid lg:grid-cols-[1.1fr_0.9fr] gap-14 lg:gap-8 items-center">
         <div>
-          <motion.div {...fade(0)} className="inline-flex items-center gap-2.5 rounded-full border border-line bg-surface/70 backdrop-blur px-4 py-1.5 text-sm text-muted">
+          <motion.div {...fade(0)} className="inline-flex items-center gap-2.5 rounded-full border border-line bg-surface/70 px-4 py-1.5 text-sm text-muted">
             <span className="relative flex h-2.5 w-2.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-70" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
@@ -133,7 +133,7 @@ export default function About() {
             <a
               href={RESUME.url}
               download={RESUME.downloadName}
-              className="flex items-center gap-2 px-6 py-3 rounded-xl border border-line bg-surface/70 backdrop-blur font-semibold hover:border-accent hover:-translate-y-0.5 transition"
+              className="flex items-center gap-2 px-6 py-3 rounded-xl border border-line bg-surface/70 font-semibold hover:border-accent hover:-translate-y-0.5 transition"
             >
               <FaDownload className="text-sm" /> Resume
             </a>

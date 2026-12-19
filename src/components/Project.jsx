@@ -8,6 +8,7 @@ import { StatusBadge, ProjectLogo, ImagePlaceholder } from './ProjectBits';
 import { techTags } from './projectUtils';
 
 const LIMIT = 6;
+const GRID = 'grid sm:grid-cols-2 lg:grid-cols-3 gap-6';
 
 function Card({ project, index }) {
     const ref = useRef(null);
@@ -40,12 +41,10 @@ function Card({ project, index }) {
     return (
         <motion.article
             ref={ref}
-            layout
-            initial={{ opacity: 0, y: 30, scale: 0.97 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.5, delay: (index % 3) * 0.08, layout: { type: 'spring', stiffness: 260, damping: 30 } }}
+            transition={{ duration: 0.45, delay: (index % 3) * 0.07 }}
             onMouseMove={onMove}
             onMouseEnter={onEnter}
             onMouseLeave={onLeave}
@@ -70,6 +69,7 @@ function Card({ project, index }) {
                             src={project.img[slide]}
                             alt=""
                             loading="lazy"
+                            decoding="async"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
@@ -85,7 +85,7 @@ function Card({ project, index }) {
                     <FiArrowUpRight className="text-lg" />
                 </span>
                 {count > 1 && (
-                    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-1.5 px-2 py-1 rounded-full bg-black/40 backdrop-blur opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-1.5 px-2 py-1 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity">
                         {project.img.map((_, n) => (
                             <span key={n} className={`h-1.5 rounded-full transition-all duration-300 ${n === slide ? 'w-4 bg-white' : 'w-1.5 bg-white/50'}`} />
                         ))}
@@ -120,8 +120,9 @@ export default function Project() {
     const categories = useMemo(() => ['All', ...new Set(projectData.map((p) => p.category))], []);
     const [expanded, setExpanded] = useState(false);
     const filtered = filter === 'All' ? projectData : projectData.filter((p) => p.category === filter);
-    const collapsed = filter === 'All' && !expanded && filtered.length > LIMIT;
-    const visible = collapsed ? filtered.slice(0, LIMIT) : filtered;
+    const canCollapse = filter === 'All' && filtered.length > LIMIT;
+    const first = canCollapse ? filtered.slice(0, LIMIT) : filtered;
+    const rest = canCollapse ? filtered.slice(LIMIT) : [];
     const toggle = () => {
         if (expanded) document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
         setExpanded(!expanded);
@@ -153,19 +154,36 @@ export default function Project() {
                     ))}
                 </div>
 
-                <motion.div layout className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <AnimatePresence mode="popLayout">
-                        {visible.map((p, i) => (
-                            <Card key={p.id} project={p} index={i} />
-                        ))}
-                    </AnimatePresence>
-                </motion.div>
+                <div key={filter} className={GRID}>
+                    {first.map((p, i) => (
+                        <Card key={p.id} project={p} index={i} />
+                    ))}
+                </div>
 
-                {filter === 'All' && filtered.length > LIMIT && (
+                <AnimatePresence initial={false}>
+                    {canCollapse && expanded && (
+                        <motion.div
+                            key="more"
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                            className="overflow-hidden -mx-3 px-3 -mb-3 pb-3"
+                        >
+                            <div className={`${GRID} pt-6`}>
+                                {rest.map((p, i) => (
+                                    <Card key={p.id} project={p} index={i} />
+                                ))}
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+
+                {canCollapse && (
                     <div className="mt-10 flex justify-center">
                         <button
                             onClick={toggle}
-                            className="px-6 py-3 rounded-xl border border-line bg-surface/80 backdrop-blur font-semibold hover:border-accent hover:-translate-y-0.5 transition"
+                            className="px-6 py-3 rounded-xl border border-line bg-surface/80 font-semibold hover:border-accent hover:-translate-y-0.5 transition"
                         >
                             {expanded ? 'Show fewer projects' : `Show all ${filtered.length} projects`}
                         </button>

@@ -74,7 +74,7 @@ export default function Project() {
         <motion.button
           {...rise(0)}
           onClick={back}
-          className="group inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-line bg-surface/80 backdrop-blur text-sm font-medium hover:border-accent transition"
+          className="group inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-line bg-surface/80 text-sm font-medium hover:border-accent transition"
         >
           <FaArrowLeft className="group-hover:-translate-x-1 transition-transform" /> All projects
         </motion.button>
@@ -175,7 +175,7 @@ export default function Project() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.6, ease: EASE }}
-              className="p-6 md:p-8 rounded-2xl border border-line bg-surface/80 backdrop-blur"
+              className="p-6 md:p-8 rounded-2xl border border-line bg-surface/80"
             >
               <h2 className="font-display text-2xl font-bold mb-6">Tech stack</h2>
               <div className="flex flex-col gap-5">
@@ -199,7 +199,7 @@ export default function Project() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
-              className="p-6 md:p-8 rounded-2xl border border-line bg-surface/80 backdrop-blur"
+              className="p-6 md:p-8 rounded-2xl border border-line bg-surface/80"
             >
               <h2 className="font-display text-2xl font-bold mb-6">Key features</h2>
               <motion.ul

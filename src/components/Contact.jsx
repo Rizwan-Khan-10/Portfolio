@@ -59,7 +59,7 @@ export default function Contact() {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1, duration: 0.6 }}
-                className="group flex items-center gap-4 p-4 rounded-2xl border border-line bg-surface/80 backdrop-blur hover:border-accent hover:translate-x-1 transition"
+                className="group flex items-center gap-4 p-4 rounded-2xl border border-line bg-surface/80 hover:border-accent hover:translate-x-1 transition"
               >
                 <span className="w-12 h-12 grid place-items-center rounded-xl bg-line/60 text-2xl group-hover:bg-accent group-hover:text-accent-ink transition-colors"><Icon /></span>
                 <span className="grow">
@@ -77,7 +77,7 @@ export default function Contact() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="relative flex flex-col gap-5 p-6 md:p-8 rounded-2xl border border-line bg-surface/80 backdrop-blur overflow-hidden"
+            className="relative flex flex-col gap-5 p-6 md:p-8 rounded-2xl border border-line bg-surface/80 overflow-hidden"
           >
             <div className="grid sm:grid-cols-2 gap-5">
               <label className="flex flex-col gap-2 text-sm font-medium">
@@ -117,7 +117,7 @@ export default function Contact() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="absolute inset-0 grid place-items-center bg-surface/95 backdrop-blur text-center p-6"
+                  className="absolute inset-0 grid place-items-center bg-surface/95 text-center p-6"
                 >
                   <div>
                     <motion.div

@@ -37,7 +37,7 @@ export default function Skills() {
                                             show: { opacity: 1, scale: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 18 } },
                                         }}
                                         whileHover={{ y: -4, scale: 1.05 }}
-                                        className="flex items-center gap-3 pl-3 pr-5 py-2.5 rounded-xl border border-line bg-surface/80 backdrop-blur shadow-sm hover:border-accent hover:shadow-lg hover:shadow-accent/10 transition-colors cursor-default"
+                                        className="flex items-center gap-3 pl-3 pr-5 py-2.5 rounded-xl border border-line bg-surface/80 shadow-sm hover:border-accent hover:shadow-lg hover:shadow-accent/10 transition-colors cursor-default"
                                     >
                                         <SkillIcon skill={skill} className="w-7 h-7 text-3xl" />
                                         <span className="font-medium">{skill.name}</span>

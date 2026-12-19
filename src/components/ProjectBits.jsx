@@ -13,7 +13,7 @@ export function StatusBadge({ status }) {
     const s = STATUS[status];
     if (!s) return null;
     return (
-        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold backdrop-blur ${s.cls}`}>
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${s.cls}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${s.dot} ${status === "live" ? "animate-pulse" : ""}`} />
             {s.label}
         </span>
